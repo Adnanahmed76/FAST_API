@@ -1,22 +1,17 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
+
+class User(BaseModel):
+    name:str
+    age:int
 
 app=FastAPI()
 
-#home Route
-@app.get("/users")
-def get_users(name:str=None):
-    return {"Name":name}
-
-@app.get("/product")
-def get_users(limit:int=10):
+#post methods
+@app.post("/create-users")
+def create_users(users:User):
     return {
-        "limit":limit
-    }
-#multiple params
-@app.get("/items")
-def users(name:str=None, price:int=0):
-    return {
-        "name":name,
-        "price":price
+        "message":"user created successfully",
+        "data":users
     }
 
