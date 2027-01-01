@@ -1,44 +1,18 @@
-from fastapi import FastAPI,Depends,Header,HTTPException
-
+from fastapi import FastAPI,Request
+import time
 app=FastAPI()
 
-def verify_token(token:str=Header(None)):
-    if token!="mysecrettoken":
-        raise HTTPException(status_code=401,detail="Unauthorized")
-    return {
-        "user":"Authenticated User"
-    }
-
-
-@app.get("/secure-data")
-def secure_data(user=Depends(verify_token)):
-    return {
-        "message":"Access granted to secure data",
-        "user":user
-    }
-
-#def common_logic():
- #   return {
-  #      "message": "Common logic executed"
-   # }
-
-
-
-#@app.get("/home")
-#def home(data=Depends(common_logic)):
- #   return data
-
-
-# def get_current_user():
-#     return {
-#         "name":"Adnan"
-#     }
-
-# @app.get("/dashboard")
-# def dashboard(user=Depends(get_current_user)):
-#     return user
-
-# @app.get("/profile")
-# def profile(user=Depends(get_current_user)):
-#     return user
-
+@app.middleware("http")
+async def log_middleware(request:Request,call_next):
+    start_time=time.time()
+    response=await call_next(request)
+    proces_time=time.time()-start_time
+    print(f"Path:{request.url.path}")
+    print(f"Processing time: {proces_time}")
+    return response
+@app.middleware("http")
+async def my_middleware(request:Request,call_next):
+    print("Request received")
+    response=await call_next(request)
+    print("Response sent")
+    return response
