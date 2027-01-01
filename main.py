@@ -3,30 +3,46 @@ from pydantic import BaseModel
 
 app=FastAPI()
 
-class Users(BaseModel):
-    name:str
-    email:str
-    age:int
+todos=[]
+
+class Todo(BaseModel):
+    id:int
+    title:str
+    completed:bool
 
 
-#@app.post("/create_users")
-#def create_users(user:Users):
-#   return {
-#        "message":"User created successfully",
-#       "data":user
-#    }
-
-class Address(BaseModel):
-    city:str
-    pincode:int
+@app.post("/create_todo")
+def create_todo(todo:Todo):
+    todos.append(todo)
+    return {
+        "message":"Todo created successfully",
+            "data":todo
+            }
 
 
-class User(BaseModel):
-    name:str
-    age:int
-    address:Address
+@app.get("/get_todos/{todo_id}")
+def get_todos(todo_id:int):
+    for todo in todos:
+        if todo.id==todo_id:
+            return {
+                "message":"Todo found",
+                "data":todo
+            }
+    return {
+        "message":"Todo not found"
+    }
 
 
-@app.post("/create_use")
-def create_use(user:User):
-    return user
+@app.put("/todos/{todo_id}")
+def update_todo(todo_id:int,updated_todo:Todo):
+    for index,todo in enumerate(todos):
+        if todo.id==todo_id:
+            todos[index]=updated_todo
+            return {
+                "message":"Todo updated successfully",
+                "data":updated_todo
+            }
+    return {
+
+        "message":"Todo not found"
+    }
